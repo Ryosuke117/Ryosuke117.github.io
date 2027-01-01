@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ガチャピンポンJr.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Orbitron:wght@700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d16 70%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      touch-action: manipulation;
+    }
+
+    .font-digital {
+      font-family: 'Orbitron', 'Inter', monospace;
+    }
+
+    .neon-text-gold {
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.7), 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+
+    .neon-cabinet {
+      box-shadow:
+        0 0 0 2px rgba(251, 191, 36, 0.35),
+        0 10px 30px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-arcade-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
+      box-shadow: 0 4px 0 #78350f, 0 6px 14px rgba(245, 158, 11, 0.4);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .btn-arcade-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #78350f, 0 2px 6px rgba(245, 158, 11, 0.35);
+    }
+    .btn-arcade-gold:disabled {
+      filter: grayscale(0.7) brightness(0.65);
+      box-shadow: 0 2px 0 #475569;
+    }
+
+    .btn-arcade-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 60%, #075985 100%);
+      box-shadow: 0 4px 0 #0c4a6e, 0 6px 14px rgba(14, 165, 233, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-arcade-cyan:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0c4a6e;
+    }
+
+    .btn-arcade-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 60%, #9f1239 100%);
+      box-shadow: 0 4px 0 #4c0519, 0 6px 14px rgba(225, 29, 72, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-arcade-rose:disabled {
+      filter: grayscale(0.7) brightness(0.6);
+      box-shadow: 0 2px 0 #334155;
+    }
+
+    .tile-base {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.6);
+      color: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .tile-lit {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(251, 191, 36, 0.16));
+      border-color: rgba(251, 191, 36, 0.7);
+      color: #fef08a;
+    }
+    .tile-current {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      border-color: #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+      transform: scale(1.03);
+      z-index: 2;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+    .shake {
+      animation: screenShake 0.32s ease-in-out;
+    }
+
+    @keyframes doubleUpPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(244, 63, 94, 0.9); }
+    }
+    .double-up-active { animation: doubleUpPulse 0.9s infinite; }
+
+    @keyframes skullPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(168, 85, 247, 0.55); }
+      50% { box-shadow: 0 0 24px rgba(236, 72, 153, 0.95); }
+    }
+    .skull-active { animation: skullPulse 0.85s infinite; }
+
+    @keyframes capsuleDrop {
+      0% { transform: translateY(-90px) scale(0.5) rotate(-25deg); opacity: 0; }
+      55% { transform: translateY(8px) scale(1.08) rotate(10deg); opacity: 1; }
+      75% { transform: translateY(-6px) scale(0.96) rotate(-5deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .capsule-drop { animation: capsuleDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes capsulePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.24); filter: brightness(1.5); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .capsule-pop { animation: capsulePop 0.36s ease-out forwards; }
+
+    .banner-float {
+      animation: bannerFloat 1.15s ease-out forwards;
+    }
+    @keyframes bannerFloat {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+      75% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -26px) scale(0.95); }
+    }
+
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #334155;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+    .toggle-track.on {
+      background: linear-gradient(90deg, #0ea5e9, #fbbf24);
+    }
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-1 sm:p-2">
+
+  <!-- 筐体コンテナ（スマホ縦画面 100dvh フィット） -->
+  <div id="cabinet" class="relative w-full max-w-[460px] h-full max-h-[920px] flex flex-col gap-1 p-1.5 rounded-2xl bg-gradient-to-b from-slate-900 via-indigo-950/90 to-slate-950 neon-cabinet overflow-hidden">
+
+    <!-- 上部ロゴ＆ユーティリティヘッダー -->
+    <header class="w-full shrink-0 flex flex-col gap-1">
+      <div class="flex items-center justify-between px-2 py-1 rounded-xl bg-gradient-to-r from-amber-950/80 via-slate-900 to-amber-950/80 border border-amber-400/40">
+        <div class="flex items-center gap-1.5">
+          <span class="text-base leading-none">🎰</span>
+          <h1 class="text-sm sm:text-base font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 neon-text-gold">
+            ガチャピンポンJr.
+          </h1>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="sound-btn" class="px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-xs font-bold text-amber-200 active:scale-95" title="サウンド切替">
+            🔊
+          </button>
+          <button id="config-btn" class="px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-600 text-xs font-bold text-amber-200 active:scale-95" title="演出コンフィグ">
+            🌟
+          </button>
+          <button id="rules-btn" class="px-2 py-1 rounded-lg bg-slate-800/90 border border-sky-500/60 text-[11px] font-black text-sky-200 active:scale-95">
+            ? ルール
+          </button>
+        </div>
+      </div>
+
+      <!-- タブ切替＆メダル残高バー -->
+      <div class="flex items-center gap-1">
+        <div class="flex bg-slate-950/90 p-0.5 rounded-xl border border-slate-700/80 shrink-0">
+          <button id="tab-game" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 transition">
+            ゲーム台
+          </button>
+          <button id="tab-prize" class="px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-300 transition">
+            景品交換
+          </button>
+        </div>
+
+        <div class="flex-1 flex items-center justify-between px-2 py-1 rounded-xl bg-slate-950/85 border border-amber-400/40 min-w-0">
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="text-[10px] font-bold text-amber-300 shrink-0">メダル</span>
+            <span id="medal-count" class="font-digital text-sm font-black text-amber-200 truncate">1000</span>
+          </div>
+          <button id="header-refill-btn" class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/70 text-[10px] font-black text-amber-200 active:scale-95 shrink-0">
+            +1000補充
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================== -->
+    <!-- ビューA：ゲーム台ページ -->
+    <!-- ===================================== -->
+    <div id="view-game" class="flex-1 min-h-0 flex flex-col gap-1 w-full">
+
+      <!-- ダブルアップ中バナー -->
+      <div id="du-status-bar" class="hidden w-full shrink-0 px-2 py-1 rounded-lg bg-gradient-to-r from-rose-900/90 via-amber-800/90 to-rose-900/90 border border-amber-300 text-center double-up-active">
+        <span id="du-status-text" class="text-[11px] font-black text-amber-200 tracking-wide">
+          DOUBLE UP 1/3 — 成功で 0枚！
+        </span>
+      </div>
+
+      <!-- ドクロチャンス中バナー -->
+      <div id="skull-status-bar" class="hidden w-full shrink-0 px-2 py-1 rounded-lg bg-gradient-to-r from-purple-950/95 via-fuchsia-900/95 to-purple-950/95 border border-fuchsia-400 text-center skull-active">
+        <div id="skull-round-text" class="text-[10px] font-black text-fuchsia-200 tracking-wider">☠️ ドクロチャンス 1/5（無料）</div>
+        <div id="skull-formula-text" class="font-digital text-xs font-black text-amber-300 mt-0.5">? × ? × ? × ? × ? = 0枚</div>
+      </div>
+
+      <!-- 数値非表示のドクロゲージ -->
+      <div id="skull-gauge-wrap" class="w-full shrink-0 flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-purple-500/40" title="貯まりきるとドクロチャンス！">
+        <span class="text-xs leading-none">☠️</span>
+        <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden border border-purple-400/30">
+          <div id="skull-gauge-fill" class="h-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-rose-500 transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <span class="text-[9px] font-bold text-purple-300/90 shrink-0">ドクロゲージ</span>
+      </div>
+
+      <!-- メインエリア（左73%: ボール盤面 / 右27%: 縦型すごろく 0〜20） -->
+      <main class="flex-1 min-h-0 flex gap-1.5 w-full">
+        <!-- 物理盤面 Canvas -->
+        <div class="relative flex-[73] min-w-0 h-full rounded-xl bg-slate-950 border-2 border-indigo-400/50 overflow-hidden shadow-inner">
+          <canvas id="game-canvas"></canvas>
+          <div id="banner-container" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+        </div>
+
+        <!-- 縦型すごろくマップ（0〜20） -->
+        <aside class="flex-[27] min-w-[82px] h-full flex flex-col bg-slate-950/90 border border-amber-400/40 rounded-xl p-1 overflow-hidden">
+          <div class="text-[9px] font-black text-center text-amber-300 tracking-wider pb-0.5 border-b border-slate-800 shrink-0">
+            SUGOROKU
+          </div>
+          <div id="sugoroku-map" class="flex-1 min-h-0 flex flex-col-reverse justify-between gap-[2px] py-0.5 overflow-hidden">
+            <!-- JSで0〜20マスを生成 -->
+          </div>
+          <div class="pt-0.5 border-t border-slate-800 flex flex-col items-center shrink-0">
+            <span class="text-[8px] font-bold text-slate-400">POS: <span id="pos-display" class="text-amber-300 font-digital">0</span></span>
+            <span class="text-[8px] font-bold text-slate-400"><span id="payout-label">PAYOUT</span>: <span id="payout-display" class="text-sky-300 font-digital">0枚</span></span>
+          </div>
+        </aside>
+      </main>
+
+      <!-- 下部操作ボタン -->
+      <footer class="w-full shrink-0 flex items-center gap-1.5 pt-0.5">
+        <button id="launch-btn" class="flex-[6] py-3 rounded-xl btn-arcade-gold text-slate-950 font-black text-sm tracking-wide">
+          ボール発射 (1枚)
+        </button>
+        <button id="cashout-btn" class="flex-[4] py-3 rounded-xl btn-arcade-rose text-white font-black text-xs leading-tight select-none touch-none">
+          <span id="cashout-progress" class="absolute inset-y-0 left-0 bg-amber-300/45 pointer-events-none" style="width: 0%;"></span>
+          <span class="relative z-10 flex flex-col items-center">
+            <span>やめる</span>
+            <span id="cashout-sub" class="text-[9px] font-bold opacity-90">(長押し確定)</span>
+          </span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ビューB：景品交換ページ -->
+    <!-- ===================================== -->
+    <div id="view-prize" class="hidden flex-1 min-h-0 flex flex-col gap-1 w-full">
+      <!-- 投資金額（使用金額）表示バー -->
+      <div class="w-full shrink-0 flex items-center justify-between px-3 py-1.5 rounded-xl bg-gradient-to-r from-slate-900 via-amber-950/50 to-slate-900 border border-amber-400/50">
+        <span class="text-[11px] font-black text-amber-200 tracking-wider">💰 投資金額（使用金額）</span>
+        <span id="investment-display" class="font-digital text-sm sm:text-base font-black text-amber-300 neon-text-gold">2,000円</span>
+      </div>
+
+      <main class="flex-1 min-h-0 flex gap-1.5 w-full">
+        <!-- 左：大きな2D物理かご Canvas -->
+        <div class="relative flex-[62] min-w-0 h-full rounded-xl bg-slate-950 border-2 border-amber-400/50 overflow-hidden shadow-inner">
+          <canvas id="basket-canvas"></canvas>
+          <div class="pointer-events-none absolute top-1.5 left-2 px-2 py-0.5 rounded-full bg-slate-900/80 border border-amber-400/40 text-[10px] font-black text-amber-200">
+            獲得景品: <span id="basket-count" class="font-digital text-amber-300">0</span>個
+          </div>
+          <div id="prize-banner-container" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+        </div>
+
+        <!-- 右：8種類の景品交換ボタンリスト -->
+        <aside class="flex-[38] min-w-[125px] h-full flex flex-col gap-1 bg-slate-950/90 border border-slate-700/80 rounded-xl p-1.5 overflow-y-auto">
+          <div class="text-[10px] font-black text-center text-amber-300 tracking-wider pb-0.5 border-b border-slate-800 shrink-0">
+            景品リスト
+          </div>
+          <div id="prize-list" class="flex-1 flex flex-col gap-1">
+            <!-- JSで8種類を生成 -->
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- オーバーレイ＆モーダル群 -->
+    <!-- ===================================== -->
+
+    <!-- 1. 「R」手動ストップルーレット -->
+    <div id="roulette-overlay" class="hidden absolute inset-0 z-40 bg-slate-950/85 flex flex-col items-center justify-center p-5">
+      <div class="w-full max-w-[300px] rounded-2xl bg-slate-900 border-2 border-rose-400 p-5 text-center shadow-[0_0_32px_rgba(244,63,94,0.5)]">
+        <div class="text-xs font-black tracking-widest text-rose-300">R ROULETTE</div>
+        <div class="my-4 mx-auto w-28 h-28 rounded-2xl bg-slate-950 border-2 border-amber-400/70 flex items-center justify-center shadow-inner">
+          <span id="roulette-num" class="font-digital text-6xl font-black text-amber-300 neon-text-gold">0</span>
+        </div>
+        <p class="text-[11px] font-bold text-slate-300 mb-3">タイミングよくストップ！</p>
+        <button id="roulette-stop-btn" class="w-full py-3.5 rounded-xl btn-arcade-cyan text-white font-black text-lg tracking-widest">
+          STOP!
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. JPG（ガチャガチャ）自動アニメーション -->
+    <div id="jpg-overlay" class="hidden absolute inset-0 z-50 bg-slate-950/90 flex flex-col items-center justify-center p-4">
+      <div class="w-full max-w-[340px] rounded-2xl bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 border-2 border-amber-400 p-4 text-center shadow-[0_0_36px_rgba(251,191,36,0.5)]">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300 text-[10px] font-black text-amber-200 tracking-widest">
+          MAX 800枚
+        </div>
+        <h2 class="text-xl font-black text-amber-300 neon-text-gold mt-1">
+          JPG ガチャ抽選 <span id="jpg-count-badge" class="text-sm text-sky-300"></span>
+        </h2>
+
+        <!-- カプセル排出エリア -->
+        <div id="jpg-capsules-area" class="min-h-[120px] flex items-center justify-center gap-3 my-4 flex-wrap">
+          <!-- JSで自動生成 -->
+        </div>
+
+        <div class="px-3 py-2 rounded-xl bg-slate-950/90 border border-amber-400/40 mb-3">
+          <div class="text-[10px] font-bold text-slate-400">獲得合計</div>
+          <div id="jpg-total-display" class="font-digital text-3xl font-black text-amber-300 neon-text-gold">0枚</div>
+        </div>
+
+        <!-- 抽選完了後に表示する選択ボタン -->
+        <div id="jpg-actions" class="hidden flex gap-2">
+          <button id="jpg-du-btn" class="flex-1 py-3 rounded-xl btn-arcade-gold text-slate-950 font-black text-xs leading-tight">
+            ダブルアップ挑戦<br><span class="text-[9px] font-bold">(無料・最大3回)</span>
+          </button>
+          <button id="jpg-collect-btn" class="flex-1 py-3 rounded-xl btn-arcade-rose text-white font-black text-xs leading-tight select-none touch-none">
+            <span id="jpg-collect-progress" class="absolute inset-y-0 left-0 bg-amber-300/45 pointer-events-none" style="width: 0%;"></span>
+            <span class="relative z-10 flex flex-col items-center">
+              <span>獲得して終了</span>
+              <span class="text-[9px] opacity-90">(長押し確定)</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. コンフィグモーダル（🌟ボタン） -->
+    <div id="config-modal" class="hidden absolute inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-4">
+      <div class="w-full max-w-[330px] max-h-[88%] overflow-y-auto rounded-2xl bg-slate-900 border-2 border-amber-400/70 p-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700">
+          <h2 class="text-sm font-black text-amber-300">🌟 演出コンフィグ</h2>
+          <button id="config-close-btn" class="px-2 py-0.5 rounded bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+        </div>
+        <div class="space-y-3">
+          <button id="toggle-peg-glow" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-700">
+            <span class="text-xs font-bold text-slate-200">釘ヒット時の光エフェクト</span>
+            <div id="track-peg-glow" class="toggle-track"><div class="toggle-thumb"></div></div>
+          </button>
+          <button id="toggle-aim-guide" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-700">
+            <span class="text-xs font-bold text-slate-200">発射方向の点線ガイド</span>
+            <div id="track-aim-guide" class="toggle-track"><div class="toggle-thumb"></div></div>
+          </button>
+          <div class="pt-2 border-t border-slate-700/80">
+            <button id="reset-save-btn" class="w-full py-2 rounded-xl bg-rose-950/80 border border-rose-500/60 text-xs font-black text-rose-200 active:scale-95 transition">
+              🗑️ データリセット（最初から）
+            </button>
+            <div id="reset-confirm-row" class="hidden flex items-center gap-1.5 mt-2">
+              <button id="reset-confirm-yes" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-black active:scale-95">
+                はい（消去する）
+              </button>
+              <button id="reset-confirm-no" class="flex-1 py-1.5 rounded-lg bg-slate-700 text-slate-200 text-[11px] font-black active:scale-95">
+                キャンセル
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ルール説明モーダル -->
+    <div id="rules-modal" class="hidden absolute inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-4">
+      <div class="w-full max-w-[350px] max-h-[85%] flex flex-col rounded-2xl bg-slate-900 border-2 border-sky-400/70 p-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-700 shrink-0">
+          <h2 class="text-sm font-black text-sky-300">? ガチャピンポンJr. ルール</h2>
+          <button id="rules-close-btn" class="px-2 py-0.5 rounded bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto space-y-2.5 text-[11px] leading-relaxed text-slate-200 pr-1">
+          <section>
+            <h3 class="font-black text-amber-300 mb-0.5">1. ボール発射＆フリップ</h3>
+            <p>メダル1枚で中央上からピンポン玉を発射。左右で平行に動くフリップのタイミング次第で方向が変わります。ボールが入るまで次の球は撃てません。</p>
+          </section>
+          <section>
+            <h3 class="font-black text-amber-300 mb-0.5">2. スロット＆Rルーレット</h3>
+            <p>両端は常に「0」、中央5つは「1, 1, 2, 3, R」がランダム配置されます。「R」に入ると高速ルーレットが起動し、STOP!ボタンで目押しして0〜3マス進みます。</p>
+          </section>
+          <section>
+            <h3 class="font-black text-amber-300 mb-0.5">3. すごろく＆長押し確定</h3>
+            <p>0〜20マス。☠️に止まるとスタート(0)に戻され、スロットが1回シャッフルされます。やめるボタンは<strong>長押し(0.8秒)</strong>で報酬確定！JPGマス(15〜17)も長押し確定で発動します（18マスのJPG×3は自動発動）。</p>
+          </section>
+          <section>
+            <h3 class="font-black text-amber-300 mb-0.5">4. JPGガチャ＆ダブルアップ</h3>
+            <p>自動でカプセルが飛び出し開封（<strong>MAX 800枚</strong>）。終了後、無料で最大3回のダブルアップ（内側5つ中3つ当たりで2倍、ハズレで0枚）に挑戦できます。</p>
+          </section>
+          <section>
+            <h3 class="font-black text-amber-300 mb-0.5">5. 景品交換</h3>
+            <p>上部タブの「景品交換」から、貯めたメダルでお菓子やぬいぐるみ、最新ゲーム機を交換して大きなかごに落とせます！投資金額も確認できます。</p>
+          </section>
+          <section>
+            <h3 class="font-black text-fuchsia-300 mb-0.5">6. ドクロチャンス</h3>
+            <p>☠️マスに止まるたびに上部のドクロゲージが溜まります。<strong>貯まりきるとドクロチャンス発動！</strong>無料で5回発射し、入ったスロットの数字を<strong>すべて掛け合わせた枚数</strong>が獲得メダルになります（ダブルアップなし）。4回目で0に入るとその時点で終了します。</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. ドクロチャンス結果オーバーレイ（カプセル順次開封＋掛け算演出） -->
+    <div id="skull-result-overlay" class="hidden absolute inset-0 z-[55] bg-slate-950/92 flex flex-col items-center justify-center p-5">
+      <div id="skull-result-card" class="w-full max-w-[340px] rounded-2xl bg-slate-900 border-2 border-fuchsia-400 p-5 text-center shadow-[0_0_32px_rgba(192,38,211,0.55)] transition-colors">
+        <div class="text-xs font-black tracking-widest text-fuchsia-300">☠️ SKULL CHANCE RESULT</div>
+
+        <!-- カプセル順次開封エリア -->
+        <div id="skull-capsules-area" class="min-h-[76px] flex items-center justify-center gap-2 my-3 flex-wrap">
+          <!-- JSで生成 -->
+        </div>
+
+        <div id="skull-result-formula" class="font-digital text-sm font-bold text-slate-200 mt-1 break-all">計算中...</div>
+        <div id="skull-result-total" class="font-digital text-4xl font-black text-amber-300 neon-text-gold mt-2">0枚</div>
+        <p id="skull-result-msg" class="text-xs font-bold text-slate-300 mt-2">カプセルをオープン中...</p>
+        <button id="skull-result-close-btn" disabled class="mt-4 w-full py-3 rounded-xl btn-arcade-gold text-slate-950 font-black text-sm disabled:opacity-50">
+          OK（すごろくに戻る）
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 定数（論理座標 420×600 で全機種共通物理）
+      // ==========================================
+      const LOGICAL_W = 420;
+      const LOGICAL_H = 600;
+      const SLOT_COUNT = 7;
+      const SLOT_W = LOGICAL_W / SLOT_COUNT; // 60
+      const SLOT_TOP_Y = 486;
+      const SLOT_HEIGHT = LOGICAL_H - SLOT_TOP_Y;
+      const BALL_RADIUS = 22; // 直径44
+      const INITIAL_MEDALS = 1000;
+
+      // すごろく全21マス（0〜20）
+      const SUGOROKU_SPACES = [
+        { type: 'payout', payout: 0, label: '0枚' },
+        { type: 'payout', payout: 1, label: '1枚' },
+        { type: 'payout', payout: 1, label: '1枚' },
+        { type: 'payout', payout: 3, label: '3枚' },
+        { type: 'trap', payout: 0, label: '☠️' },
+        { type: 'payout', payout: 6, label: '6枚' },
+        { type: 'payout', payout: 8, label: '8枚' },
+        { type: 'payout', payout: 10, label: '10枚' },
+        { type: 'trap', payout: 0, label: '☠️' },
+        { type: 'payout', payout: 15, label: '15枚' },
+        { type: 'payout', payout: 20, label: '20枚' },
+        { type: 'payout', payout: 25, label: '25枚' },
+        { type: 'payout', payout: 30, label: '30枚' },
+        { type: 'trap', payout: 0, label: '☠️' },
+        { type: 'trap', payout: 0, label: '☠️' },
+        { type: 'goal', payout: 0, spins: 1, label: 'JPG×1' },
+        { type: 'goal', payout: 0, spins: 1, label: 'JPG×1' },
+        { type: 'goal', payout: 0, spins: 2, label: 'JPG×2' },
+        { type: 'auto_goal', payout: 0, spins: 3, label: 'JPG×3' },
+        { type: 'trap', payout: 0, label: '☠️' },
+        { type: 'trap', payout: 0, label: '☠️' }
+      ];
+
+      // JPG 抽選テーブル（確率非表示・MAX 800枚）
+      const JPG_TABLE = [
+        { amount: 20, weight: 40, color: '#38bdf8' },
+        { amount: 30, weight: 30, color: '#34d399' },
+        { amount: 50, weight: 20, color: '#fbbf24' },
+        { amount: 100, weight: 5, color: '#fb923c' },
+        { amount: 300, weight: 2, color: '#f472b6' },
+        { amount: 500, weight: 2, color: '#c084fc' },
+        { amount: 800, weight: 1, color: '#ef4444' }
+      ];
+
+      // 8種類の景品
+      const PRIZES = [
+        { id: 'console', name: '最新ゲーム機', cost: 50000, emoji: '🎮', radius: 34, color: '#6366f1' },
+        { id: 'bear', name: 'クマのぬいぐるみ', cost: 5000, emoji: '🧸', radius: 29, color: '#d97706' },
+        { id: 'fruits', name: '豪華フルーツ缶', cost: 2000, emoji: '🍍', radius: 25, color: '#ec4899' },
+        { id: 'choco', name: 'チョコレートギフト', cost: 1000, emoji: '🍫', radius: 22, color: '#78350f' },
+        { id: 'chips', name: 'ポテトチップス大袋', cost: 500, emoji: '🥔', radius: 21, color: '#eab308' },
+        { id: 'cookie', name: 'クッキーの箱', cost: 300, emoji: '🍪', radius: 19, color: '#f59e0b' },
+        { id: 'candy', name: 'キャンディボトル', cost: 100, emoji: '🍬', radius: 17, color: '#38bdf8' },
+        { id: 'snack', name: 'スナックバー', cost: 50, emoji: '🥖', radius: 15, color: '#fb923c' }
+      ];
+
+      // 釘配置（壁と釘 / 釘同士 / 最下段釘と仕切り上部 すべて ≥ 60px 確保）
+      const PEGS = [
+        { x: 90, y: 175 }, { x: 210, y: 175 }, { x: 330, y: 175 },
+        { x: 150, y: 270 }, { x: 270, y: 270 },
+        { x: 90, y: 365 }, { x: 210, y: 365 }, { x: 330, y: 365 }
+      ];
+
+      // オートセーブ用キー
+      const SAVE_KEY = 'gachapinpon_jr_autosave_v1';
+
+      // 7セグメント液晶パターン（a,b,c,d,e,f,g,斜め）
+      const SEG_MAP = {
+        '0': [1, 1, 1, 1, 1, 1, 0, 0],
+        '1': [0, 1, 1, 0, 0, 0, 0, 0],
+        '2': [1, 1, 0, 1, 1, 0, 1, 0],
+        '3': [1, 1, 1, 1, 0, 0, 1, 0],
+        '4': [0, 1, 1, 0, 0, 1, 1, 0],
+        '5': [1, 0, 1, 1, 0, 1, 1, 0],
+        '6': [1, 0, 1, 1, 1, 1, 1, 0],
+        '7': [1, 1, 1, 0, 0, 0, 0, 0],
+        '8': [1, 1, 1, 1, 1, 1, 1, 0],
+        '9': [1, 1, 1, 1, 0, 1, 1, 0],
+        'R': [1, 1, 0, 0, 1, 1, 1, 1]
+      };
+
+      // ==========================================
+      // DOM取得
+      // ==========================================
+      const cabinet = document.getElementById('cabinet');
+      const gameCanvas = document.getElementById('game-canvas');
+      const ctx = gameCanvas.getContext('2d');
+      const basketCanvas = document.getElementById('basket-canvas');
+      const bctx = basketCanvas.getContext('2d');
+
+      const tabGame = document.getElementById('tab-game');
+      const tabPrize = document.getElementById('tab-prize');
+      const viewGame = document.getElementById('view-game');
+      const viewPrize = document.getElementById('view-prize');
+
+      const soundBtn = document.getElementById('sound-btn');
+      const configBtn = document.getElementById('config-btn');
+      const rulesBtn = document.getElementById('rules-btn');
+      const headerRefillBtn = document.getElementById('header-refill-btn');
+
+      const medalCountEl = document.getElementById('medal-count');
+      const posDisplayEl = document.getElementById('pos-display');
+      const payoutLabelEl = document.getElementById('payout-label');
+      const payoutDisplayEl = document.getElementById('payout-display');
+      const investmentDisplayEl = document.getElementById('investment-display');
+      const basketCountEl = document.getElementById('basket-count');
+
+      const duStatusBar = document.getElementById('du-status-bar');
+      const duStatusText = document.getElementById('du-status-text');
+      const skullStatusBar = document.getElementById('skull-status-bar');
+      const skullRoundText = document.getElementById('skull-round-text');
+      const skullFormulaText = document.getElementById('skull-formula-text');
+      const skullGaugeFill = document.getElementById('skull-gauge-fill');
+
+      const sugorokuMapEl = document.getElementById('sugoroku-map');
+      const prizeListEl = document.getElementById('prize-list');
+      const bannerContainer = document.getElementById('banner-container');
+      const prizeBannerContainer = document.getElementById('prize-banner-container');
+
+      const launchBtn = document.getElementById('launch-btn');
+      const cashoutBtn = document.getElementById('cashout-btn');
+      const cashoutProgress = document.getElementById('cashout-progress');
+      const cashoutSubEl = document.getElementById('cashout-sub');
+
+      const rouletteOverlay = document.getElementById('roulette-overlay');
+      const rouletteNumEl = document.getElementById('roulette-num');
+      const rouletteStopBtn = document.getElementById('roulette-stop-btn');
+
+      const jpgOverlay = document.getElementById('jpg-overlay');
+      const jpgCountBadge = document.getElementById('jpg-count-badge');
+      const jpgCapsulesArea = document.getElementById('jpg-capsules-area');
+      const jpgTotalDisplay = document.getElementById('jpg-total-display');
+      const jpgActions = document.getElementById('jpg-actions');
+      const jpgDuBtn = document.getElementById('jpg-du-btn');
+      const jpgCollectBtn = document.getElementById('jpg-collect-btn');
+      const jpgCollectProgress = document.getElementById('jpg-collect-progress');
+
+      const configModal = document.getElementById('config-modal');
+      const configCloseBtn = document.getElementById('config-close-btn');
+      const togglePegGlowBtn = document.getElementById('toggle-peg-glow');
+      const toggleAimGuideBtn = document.getElementById('toggle-aim-guide');
+      const trackPegGlow = document.getElementById('track-peg-glow');
+      const trackAimGuide = document.getElementById('track-aim-guide');
+      const resetSaveBtn = document.getElementById('reset-save-btn');
+      const resetConfirmRow = document.getElementById('reset-confirm-row');
+      const resetConfirmYes = document.getElementById('reset-confirm-yes');
+      const resetConfirmNo = document.getElementById('reset-confirm-no');
+
+      const rulesModal = document.getElementById('rules-modal');
+      const rulesCloseBtn = document.getElementById('rules-close-btn');
+      const skullResultOverlay = document.getElementById('skull-result-overlay');
+      const skullResultCard = document.getElementById('skull-result-card');
+      const skullCapsulesArea = document.getElementById('skull-capsules-area');
+      const skullResultFormula = document.getElementById('skull-result-formula');
+      const skullResultTotal = document.getElementById('skull-result-total');
+      const skullResultMsg = document.getElementById('skull-result-msg');
+      const skullResultCloseBtn = document.getElementById('skull-result-close-btn');
+
+      let flipperPhase = 0;
+      let activeBall = null;
+      let particles = [];
+      let confetti = [];
+      let basketItems = [];
+      let isRouletteLocked = false;
+
+      // ==========================================
+      // localStorage オートセーブ / 自動ロード（一本化）
+      // ==========================================
+      function saveGameState() {
+        try {
+          const prizeCounts = {};
+          basketItems.forEach((it) => {
+            prizeCounts[it.id] = (prizeCounts[it.id] || 0) + 1;
+          });
+          const data = {
+            medals: Math.max(0, Math.floor(medals)),
+            investmentYen: Math.max(0, Math.floor(investmentYen)),
+            currentPos: Math.max(0, Math.min(SUGOROKU_SPACES.length - 1, Math.floor(currentPos))),
+            skullPoints: Math.max(0, Math.min(SKULL_MAX, Math.floor(skullPoints))),
+            prizeCounts,
+            soundEnabled: !!soundEnabled,
+            showPegGlowEffect: !!showPegGlowEffect,
+            showAimGuideEffect: !!showAimGuideEffect
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        } catch (_) {
+          // サンドボックスiframe等でstorageがブロックされている場合は静かに無視
+        }
+      }
+
+      // 既存呼び出し互換用エイリアス
+      function autoSave() {
+        saveGameState();
+      }
+
+      function loadGameState() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+          if (typeof data.medals === 'number' && Number.isFinite(data.medals)) {
+            medals = Math.max(0, Math.floor(data.medals));
+          }
+          if (typeof data.investmentYen === 'number' && Number.isFinite(data.investmentYen)) {
+            investmentYen = Math.max(0, Math.floor(data.investmentYen));
+          }
+          if (typeof data.currentPos === 'number' && Number.isFinite(data.currentPos)) {
+            currentPos = Math.max(0, Math.min(SUGOROKU_SPACES.length - 1, Math.floor(data.currentPos)));
+          }
+          if (typeof data.skullPoints === 'number' && Number.isFinite(data.skullPoints)) {
+            skullPoints = Math.max(0, Math.min(SKULL_MAX, Math.floor(data.skullPoints)));
+          }
+          if (typeof data.soundEnabled === 'boolean') {
+            soundEnabled = data.soundEnabled;
+          }
+          if (typeof data.showPegGlowEffect === 'boolean') {
+            showPegGlowEffect = data.showPegGlowEffect;
+          }
+          if (typeof data.showAimGuideEffect === 'boolean') {
+            showAimGuideEffect = data.showAimGuideEffect;
+          }
+
+          basketItems = [];
+          if (data.prizeCounts && typeof data.prizeCounts === 'object') {
+            PRIZES.forEach((p) => {
+              const count = Math.max(0, Math.floor(Number(data.prizeCounts[p.id]) || 0));
+              for (let i = 0; i < count; i++) {
+                basketItems.push({
+                  ...p,
+                  x: 40 + Math.random() * 180,
+                  y: 60 + Math.random() * 240,
+                  vx: 0,
+                  vy: 0,
+                  rot: (Math.random() - 0.5) * 0.6,
+                  vrot: 0
+                });
+              }
+            });
+          }
+        } catch (_) {
+          // 読み込み失敗時もデフォルト値で続行
+        }
+      }
+
+      function applyConfigUI() {
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        trackPegGlow.classList.toggle('on', showPegGlowEffect);
+        trackAimGuide.classList.toggle('on', showAimGuideEffect);
+      }
+
+      function resetAllSaveData() {
+        try {
+          localStorage.removeItem(SAVE_KEY);
+        } catch (_) {}
+        medals = INITIAL_MEDALS;
+        investmentYen = 2000;
+        currentPos = 0;
+        skullPoints = 0;
+        isSkullChance = false;
+        skullRound = 0;
+        skullRolls = [];
+        isDoubleUpMode = false;
+        doubleUpRound = 0;
+        doubleUpStake = 0;
+        activeBall = null;
+        basketItems = [];
+        soundEnabled = true;
+        showPegGlowEffect = false;
+        showAimGuideEffect = false;
+        shuffleNormalSlots();
+        applyConfigUI();
+        updateSugorokuUI();
+        updateButtons();
+        resetConfirmRow.classList.add('hidden');
+        configModal.classList.add('hidden');
+        showBanner('RESET', 'データを初期化しました', 'text-rose-300');
+      }
+
+      // ==========================================
+      // ゲーム状態
+      // ==========================================
+      let medals = INITIAL_MEDALS;
+      let investmentYen = 2000;
+      let currentPos = 0;
+      let slotValues = ['0', '1', '2', 'R', '3', '1', '0'];
+      let slotFlash = new Array(SLOT_COUNT).fill(0);
+      let pegGlow = PEGS.map(() => 0);
+
+      let skullPoints = 0;
+      const SKULL_MAX = 200;
+      let isSkullChance = false;
+      let skullRound = 0;
+      let skullRolls = [];
+      let isSkullResultAnimating = false;
+
+      let isDoubleUpMode = false;
+      let doubleUpRound = 0;
+      let doubleUpStake = 0;
+      let doubleUpWinSlots = [false, false, false, false, false, false, false];
+
+      let isRouletteRunning = false;
+      let rouletteTimer = null;
+      let rouletteVal = 0;
+
+      let isJpgActive = false;
+      let jpgPendingTotal = 0;
+
+      // 演出コンフィグ（デフォルトはどちらもOFF）
+      let showPegGlowEffect = false;
+      let showAimGuideEffect = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            try {
+              audioCtx = new AudioContextClass();
+            } catch (_) {}
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, dur, type = 'sine', vol = 0.12, slideTo = null) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slideTo !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(32, slideTo), audioCtx.currentTime + dur);
+          }
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function playSound(name) {
+        if (!soundEnabled) return;
+        initAudio();
+        switch (name) {
+          case 'launch':
+            playTone(320, 0.11, 'triangle', 0.14, 620);
+            break;
+          case 'peg':
+            playTone(760 + Math.random() * 240, 0.055, 'sine', 0.08, 420);
+            break;
+          case 'slot':
+            playTone(523, 0.12, 'triangle', 0.14);
+            setTimeout(() => playTone(659, 0.14, 'triangle', 0.14), 70);
+            break;
+          case 'rouletteTick':
+            playTone(880, 0.03, 'square', 0.04);
+            break;
+          case 'trap':
+            playTone(260, 0.25, 'sawtooth', 0.14, 90);
+            break;
+          case 'cashout':
+            [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.13), i * 70));
+            break;
+          case 'capsule':
+            playTone(440, 0.09, 'sine', 0.12, 740);
+            break;
+          case 'capsuleOpen':
+            [587, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'triangle', 0.13), i * 55));
+            break;
+          case 'den':
+            // 「デン！」掛け算インパクト音
+            playTone(987.77, 0.22, 'triangle', 0.18, 920);
+            playTone(493.88, 0.25, 'sine', 0.15, 440);
+            break;
+          case 'doon':
+            // 「ドーン！」0がっかり重低音
+            playTone(130, 0.55, 'sawtooth', 0.22, 42);
+            playTone(75, 0.6, 'sine', 0.24, 34);
+            break;
+          case 'jackpot':
+            [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.15), i * 85));
+            break;
+          case 'duFail':
+            playTone(220, 0.3, 'sawtooth', 0.15, 70);
+            break;
+          case 'prize':
+            playTone(660, 0.08, 'sine', 0.12, 990);
+            break;
+        }
+      }
+
+      // ==========================================
+      // UI生成・更新ヘルパー
+      // ==========================================
+      function buildSugorokuUI() {
+        sugorokuMapEl.innerHTML = '';
+        SUGOROKU_SPACES.forEach((sp, i) => {
+          const div = document.createElement('div');
+          div.id = `tile-${i}`;
+          div.className = 'tile-base flex items-center justify-between px-1.5 rounded text-[9px] font-bold leading-none h-full min-h-0';
+          div.innerHTML = `<span class="opacity-70 font-digital text-[8px]">${i}</span><span>${sp.label}</span>`;
+          sugorokuMapEl.appendChild(div);
+        });
+      }
+
+      function buildPrizeListUI() {
+        prizeListEl.innerHTML = '';
+        PRIZES.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400/70 active:scale-95 transition text-left shrink-0';
+          btn.innerHTML = `
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-lg leading-none shrink-0">${p.emoji}</span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-black text-slate-100 truncate">${p.name}</div>
+                <div class="text-[9px] font-bold text-amber-300 font-digital">${p.cost.toLocaleString()}枚</div>
+              </div>
+            </div>
+            <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 shrink-0">交換</span>
+          `;
+          btn.addEventListener('click', () => exchangePrize(p));
+          prizeListEl.appendChild(btn);
+        });
+      }
+
+      function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function shuffleNormalSlots() {
+        const inner = shuffleArray(['1', '1', '2', '3', 'R']);
+        slotValues = ['0', ...inner, '0'];
+      }
+
+      function setupDoubleUpSlots() {
+        const inner = shuffleArray([true, true, true, false, false]);
+        doubleUpWinSlots = [false, ...inner, false];
+      }
+
+      function setupSkullSlots(round) {
+        if (round <= 3) {
+          slotValues = shuffleArray(['3', '4', '5', '6', '7', '8', '9']);
+        } else if (round === 4) {
+          slotValues = shuffleArray(['0', '0', '1', '1', '1', '1', '6']);
+        } else {
+          slotValues = shuffleArray(['0', '0', '0', '1', '1', '1', '9']);
+        }
+      }
+
+      function updateSugorokuUI() {
+        SUGOROKU_SPACES.forEach((_, i) => {
+          const el = document.getElementById(`tile-${i}`);
+          if (!el) return;
+          el.classList.remove('tile-lit', 'tile-current');
+          if (i < currentPos) el.classList.add('tile-lit');
+          if (i === currentPos) el.classList.add('tile-current');
+        });
+        posDisplayEl.textContent = currentPos;
+        medalCountEl.textContent = medals.toLocaleString();
+        basketCountEl.textContent = basketItems.length;
+        investmentDisplayEl.textContent = `${investmentYen.toLocaleString()}円`;
+
+        const gaugePct = Math.min(100, (skullPoints / SKULL_MAX) * 100);
+        skullGaugeFill.style.width = `${gaugePct}%`;
+
+        if (isSkullChance) {
+          payoutLabelEl.textContent = 'SKULL';
+          const prod = skullRolls.length > 0 ? skullRolls.reduce((a, b) => a * b, 1) : 0;
+          payoutDisplayEl.textContent = `${prod}枚`;
+        } else if (isDoubleUpMode) {
+          payoutLabelEl.textContent = 'STAKE';
+          payoutDisplayEl.textContent = `${doubleUpStake}枚`;
+        } else {
+          payoutLabelEl.textContent = 'PAYOUT';
+          const sp = SUGOROKU_SPACES[currentPos];
+          payoutDisplayEl.textContent = sp.type === 'goal' || sp.type === 'auto_goal' ? sp.label : `${sp.payout}枚`;
+        }
+        saveGameState();
+      }
+
+      // ==========================================
+      // ボール発射＆物理演算（ゲーム盤面）
+      // ==========================================
+      function launchBall() {
+        initAudio();
+        if (activeBall || isRouletteRunning || isJpgActive || isSkullResultAnimating) return;
+        if (!isDoubleUpMode && !isSkullChance && medals <= 0) return;
+
+        if (!isDoubleUpMode && !isSkullChance) medals -= 1;
+        playSound('launch');
+        autoSave();
+        const flipAngle = Math.sin(flipperPhase) * 0.68;
+        const speed = 4.6;
+        activeBall = {
+          x: LOGICAL_W / 2,
+          y: 62,
+          vx: Math.sin(flipAngle) * speed + (Math.random() - 0.5) * 0.5,
+          vy: Math.cos(flipAngle) * speed * 0.55 + 1.2,
+          stallTimer: 0
+        };
+        updateButtons();
+        saveGameState();
+      }
+
+      function updateButtons() {
+        const busy = !!activeBall || isRouletteRunning || isJpgActive || isSkullResultAnimating;
+        launchBtn.disabled = busy || (!isDoubleUpMode && !isSkullChance && medals <= 0);
+
+        if (isSkullChance) {
+          launchBtn.textContent = `ドクロ発射 (無料 ${skullRound}/5)`;
+          skullStatusBar.classList.remove('hidden');
+          skullRoundText.textContent = `☠️ ドクロチャンス ${skullRound}/5（無料）`;
+          const parts = [];
+          for (let i = 0; i < 5; i++) {
+            parts.push(i < skullRolls.length ? skullRolls[i] : '?');
+          }
+          const prod = skullRolls.length > 0 ? skullRolls.reduce((a, b) => a * b, 1) : 0;
+          skullFormulaText.textContent = `${parts.join(' × ')} = ${prod}枚`;
+          duStatusBar.classList.add('hidden');
+          cashoutBtn.disabled = true;
+          cashoutSubEl.textContent = '(実行不可)';
+        } else if (isDoubleUpMode) {
+          launchBtn.textContent = `ダブルアップ発射 (無料 ${doubleUpRound}/3)`;
+          duStatusBar.classList.remove('hidden');
+          duStatusText.textContent = `DOUBLE UP ${doubleUpRound}/3 — 成功で ${doubleUpStake * 2}枚！`;
+          skullStatusBar.classList.add('hidden');
+          cashoutBtn.disabled = busy;
+          cashoutSubEl.textContent = '(長押しで獲得)';
+        } else {
+          launchBtn.textContent = 'ボール発射 (1枚)';
+          duStatusBar.classList.add('hidden');
+          skullStatusBar.classList.add('hidden');
+          const sp = SUGOROKU_SPACES[currentPos];
+          const canCashout = !busy && (sp.payout > 0 || sp.type === 'goal');
+          cashoutBtn.disabled = !canCashout;
+          cashoutSubEl.textContent = sp.type === 'goal' ? '(長押しでJPG)' : '(長押し確定)';
+        }
+      }
+
+      function showBanner(title, sub = '', colorClass = 'text-amber-300', container = bannerContainer) {
+        const el = document.createElement('div');
+        el.className = 'banner-float absolute left-1/2 top-1/3 -translate-x-1/2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/60 text-center whitespace-nowrap shadow-xl z-20';
+        el.innerHTML = `<div class="text-base font-black ${colorClass}">${title}</div>${sub ? `<div class="text-[10px] font-bold text-slate-200">${sub}</div>` : ''}`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+
+      function triggerShake() {
+        cabinet.classList.remove('shake');
+        void cabinet.offsetWidth;
+        cabinet.classList.add('shake');
+      }
+
+      function spawnParticles(x, y, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 4;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            r: 2.5 + Math.random() * 3.5,
+            color,
+            life: 1
+          });
+        }
+      }
+
+      function spawnConfetti(count = 40) {
+        const colors = ['#fde047', '#38bdf8', '#fb7185', '#34d399', '#c084fc', '#fb923c'];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: Math.random() * LOGICAL_W,
+            y: -10 - Math.random() * 40,
+            vx: (Math.random() - 0.5) * 2.5,
+            vy: 2.2 + Math.random() * 3,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.2,
+            size: 6 + Math.random() * 6,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+      }
+
+      function bindHoldToConfirm(btn, progressEl, onConfirm, durationMs = 800) {
+        let timer = null;
+        let startTime = 0;
+        let rafId = null;
+
+        const cancel = () => {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          progressEl.style.width = '0%';
+        };
+
+        const tick = () => {
+          if (!timer) return;
+          const elapsed = performance.now() - startTime;
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          progressEl.style.width = `${pct}%`;
+          if (elapsed < durationMs) {
+            rafId = requestAnimationFrame(tick);
+          }
+        };
+
+        const start = (e) => {
+          if (btn.disabled) return;
+          e.preventDefault();
+          cancel();
+          startTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+          timer = setTimeout(() => {
+            cancel();
+            onConfirm();
+          }, durationMs);
+        };
+
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointerleave', cancel);
+        btn.addEventListener('pointercancel', cancel);
+      }
+
+      function handleCashout() {
+        initAudio();
+        if (activeBall || isRouletteRunning || isJpgActive || isSkullResultAnimating) return;
+
+        if (isDoubleUpMode) {
+          medals += doubleUpStake;
+          playSound('cashout');
+          showBanner('WIN!', `+${doubleUpStake}枚 獲得！`, 'text-amber-300');
+          isDoubleUpMode = false;
+          doubleUpRound = 0;
+          doubleUpStake = 0;
+          currentPos = 0;
+          shuffleNormalSlots();
+          updateSugorokuUI();
+          updateButtons();
+          return;
+        }
+
+        const sp = SUGOROKU_SPACES[currentPos];
+        if (sp.type === 'goal') {
+          startJpgGacha(sp.spins || 1);
+          return;
+        }
+        if (sp.payout > 0) {
+          medals += sp.payout;
+          playSound('cashout');
+          showBanner('PAYOUT!', `+${sp.payout}枚 獲得！`, 'text-amber-300');
+          currentPos = 0;
+          shuffleNormalSlots();
+          updateSugorokuUI();
+          updateButtons();
+        }
+      }
+
+      function advanceSugoroku(steps) {
+        if (steps > 0) {
+          currentPos = Math.min(SUGOROKU_SPACES.length - 1, currentPos + steps);
+          showBanner(`+${steps}マス`, `現在地: ${currentPos}`, 'text-sky-300');
+        } else {
+          showBanner('0マス', '進めず…', 'text-slate-300');
+        }
+
+        const sp = SUGOROKU_SPACES[currentPos];
+        if (sp.type === 'trap') {
+          const gained = currentPos;
+          skullPoints = Math.min(SKULL_MAX, skullPoints + gained);
+          playSound('trap');
+          triggerShake();
+          currentPos = 0;
+          shuffleNormalSlots(); // ☠️停止時に1回だけ通常シャッフル
+
+          if (skullPoints >= SKULL_MAX) {
+            skullPoints = 0;
+            isSkullChance = true;
+            skullRound = 1;
+            skullRolls = [];
+            setupSkullSlots(1);
+            showBanner('☠️発動!', 'ドクロチャンス開始!!', 'text-fuchsia-300');
+          } else {
+            showBanner('☠️ TRAP!', 'スタートへ戻ります', 'text-rose-400');
+          }
+        } else if (sp.type === 'auto_goal') {
+          playSound('jackpot');
+          updateSugorokuUI();
+          updateButtons();
+          setTimeout(() => startJpgGacha(sp.spins || 3), 450);
+          return;
+        } else {
+          shuffleNormalSlots();
+        }
+
+        updateSugorokuUI();
+        updateButtons();
+      }
+
+      function startRoulette() {
+        isRouletteRunning = true;
+        isRouletteLocked = false;
+        rouletteOverlay.classList.remove('hidden');
+        rouletteStopBtn.disabled = false;
+        updateButtons();
+        if (rouletteTimer) clearInterval(rouletteTimer);
+        rouletteTimer = setInterval(() => {
+          rouletteVal = (rouletteVal + 1) % 4;
+          rouletteNumEl.textContent = rouletteVal;
+          playSound('rouletteTick');
+        }, 58);
+      }
+
+      function stopRoulette() {
+        if (!isRouletteRunning || isRouletteLocked) return;
+        isRouletteLocked = true;
+        if (rouletteTimer) {
+          clearInterval(rouletteTimer);
+          rouletteTimer = null;
+        }
+        rouletteStopBtn.disabled = true;
+        const picked = rouletteVal;
+        playSound('slot');
+        // 止めた数字を一瞬見せる（650ms）
+        setTimeout(() => {
+          rouletteOverlay.classList.add('hidden');
+          isRouletteRunning = false;
+          isRouletteLocked = false;
+          advanceSugoroku(picked);
+        }, 650);
+      }
+
+      function rollJpgItem() {
+        const totalW = JPG_TABLE.reduce((s, it) => s + it.weight, 0);
+        let r = Math.random() * totalW;
+        for (const it of JPG_TABLE) {
+          r -= it.weight;
+          if (r <= 0) return it;
+        }
+        return JPG_TABLE[0];
+      }
+
+      async function startJpgGacha(spins) {
+        isJpgActive = true;
+        jpgPendingTotal = 0;
+        jpgCountBadge.textContent = `×${spins}`;
+        jpgCapsulesArea.innerHTML = '';
+        jpgTotalDisplay.textContent = '0枚';
+        jpgActions.classList.add('hidden');
+        jpgOverlay.classList.remove('hidden');
+        updateButtons();
+
+        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+        for (let i = 0; i < spins; i++) {
+          const item = rollJpgItem();
+          const cap = document.createElement('div');
+          cap.className = 'capsule-drop w-16 h-16 rounded-full border-4 border-white/80 flex items-center justify-center shadow-lg font-digital font-black text-slate-950 text-sm';
+          cap.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${item.color} 60%)`;
+          cap.textContent = '？';
+          jpgCapsulesArea.appendChild(cap);
+          playSound('capsule');
+          await sleep(480);
+
+          cap.classList.remove('capsule-drop');
+          cap.classList.add('capsule-pop');
+          cap.textContent = `${item.amount}`;
+          jpgPendingTotal += item.amount;
+          jpgTotalDisplay.textContent = `${jpgPendingTotal}枚`;
+          playSound(item.amount >= 300 ? 'jackpot' : 'capsuleOpen');
+          if (item.amount >= 300) spawnConfetti(40);
+          await sleep(420);
+        }
+
+        jpgActions.classList.remove('hidden');
+      }
+
+      async function playSkullResultAnimation(rolls, earlyEnd) {
+        isSkullResultAnimating = true;
+        skullCapsulesArea.innerHTML = '';
+        skullResultFormula.textContent = '計算中...';
+        skullResultTotal.textContent = '---';
+        skullResultMsg.textContent = 'カプセルをオープン中...';
+        skullResultCard.className = 'w-full max-w-[340px] rounded-2xl bg-slate-900 border-2 border-fuchsia-400 p-5 text-center shadow-[0_0_32px_rgba(192,38,211,0.55)] transition-colors';
+        skullResultCloseBtn.disabled = true;
+        skullResultOverlay.classList.remove('hidden');
+
+        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+        const capsules = rolls.map(() => {
+          const el = document.createElement('div');
+          el.className = 'w-12 h-12 rounded-full bg-gradient-to-br from-purple-400 to-fuchsia-800 border-2 border-fuchsia-200 flex items-center justify-center font-digital font-black text-white text-base shadow-lg';
+          el.textContent = '？';
+          skullCapsulesArea.appendChild(el);
+          return el;
+        });
+
+        let running = 1;
+        const shown = [];
+        let hitZero = false;
+        await sleep(350);
+
+        for (let i = 0; i < rolls.length; i++) {
+          const val = rolls[i];
+          const cap = capsules[i];
+          cap.classList.add('capsule-pop');
+          cap.textContent = `${val}`;
+          shown.push(val);
+
+          if (val === 0) {
+            hitZero = true;
+            running = 0;
+            cap.style.background = 'linear-gradient(135deg, #fb7185, #881337)';
+            playSound('doon');
+            triggerShake();
+            skullResultCard.classList.add('border-rose-500');
+            skullResultFormula.textContent = `${shown.join(' × ')} = 0枚`;
+            skullResultTotal.textContent = '0枚';
+            skullResultMsg.textContent = earlyEnd ? '4回目で0… 残念！ここで終了！' : '0が出た… ドーン！';
+            break;
+          } else {
+            running *= val;
+            cap.style.background = 'linear-gradient(135deg, #fde047, #d97706)';
+            cap.style.color = '#0f172a';
+            playSound('den');
+            skullResultFormula.textContent = `${shown.join(' × ')} = ${running}枚`;
+            skullResultTotal.textContent = `${running}枚`;
+            await sleep(520);
+          }
+        }
+
+        if (!hitZero) {
+          medals += running;
+          playSound('jackpot');
+          spawnConfetti(50);
+          skullResultMsg.textContent = `ドクロチャンス成功！ +${running}枚 獲得！`;
+          updateSugorokuUI();
+        }
+        skullResultCloseBtn.disabled = false;
+      }
+
+      launchBtn.addEventListener('click', launchBall);
+      rouletteStopBtn.addEventListener('click', stopRoulette);
+      jpgDuBtn.addEventListener('click', () => {
+        if (!isJpgActive) return;
+        jpgOverlay.classList.add('hidden');
+        isJpgActive = false;
+        isDoubleUpMode = true;
+        doubleUpRound = 1;
+        doubleUpStake = jpgPendingTotal;
+        jpgPendingTotal = 0;
+        setupDoubleUpSlots();
+        updateSugorokuUI();
+        updateButtons();
+        showBanner('DOUBLE UP', '3/5 当たりで2倍！', 'text-amber-300');
+      });
+      bindHoldToConfirm(jpgCollectBtn, jpgCollectProgress, () => {
+        if (!isJpgActive) return;
+        medals += jpgPendingTotal;
+        playSound('cashout');
+        showBanner('JPG WIN!', `+${jpgPendingTotal}枚 獲得！`, 'text-amber-300');
+        jpgPendingTotal = 0;
+        jpgOverlay.classList.add('hidden');
+        isJpgActive = false;
+        currentPos = 0;
+        shuffleNormalSlots();
+        updateSugorokuUI();
+        updateButtons();
+      });
+      bindHoldToConfirm(cashoutBtn, cashoutProgress, handleCashout);
+
+      // ==========================================
+      // 盤面物理演算・スロット入賞・描画処理
+      // ==========================================
+      function onBallEnteredSlot(slotIdx) {
+        activeBall = null;
+        slotFlash[slotIdx] = 1;
+        playSound('slot');
+        spawnParticles(slotIdx * SLOT_W + SLOT_W / 2, SLOT_TOP_Y + 26, '#fde047', 18);
+
+        if (isSkullChance) {
+          const val = parseInt(slotValues[slotIdx], 10);
+          skullRolls.push(val);
+          const earlyEnd = (skullRound === 4 && val === 0);
+          if (earlyEnd || skullRound >= 5) {
+            isSkullChance = false;
+            const finalRolls = [...skullRolls];
+            skullRolls = [];
+            skullRound = 0;
+            shuffleNormalSlots();
+            updateSugorokuUI();
+            updateButtons();
+            playSkullResultAnimation(finalRolls, earlyEnd);
+          } else {
+            skullRound += 1;
+            setupSkullSlots(skullRound);
+            updateSugorokuUI();
+            updateButtons();
+          }
+          return;
+        }
+
+        if (isDoubleUpMode) {
+          const won = doubleUpWinSlots[slotIdx];
+          if (won) {
+            doubleUpStake *= 2;
+            playSound('jackpot');
+            spawnConfetti(30);
+            if (doubleUpRound >= 3) {
+              medals += doubleUpStake;
+              showBanner('PERFECT!', `+${doubleUpStake}枚 獲得！`, 'text-amber-300');
+              isDoubleUpMode = false;
+              doubleUpRound = 0;
+              doubleUpStake = 0;
+              currentPos = 0;
+              shuffleNormalSlots();
+            } else {
+              doubleUpRound += 1;
+              setupDoubleUpSlots();
+              showBanner('SUCCESS!', `${doubleUpStake}枚に倍増！`, 'text-emerald-300');
+            }
+          } else {
+            playSound('duFail');
+            triggerShake();
+            showBanner('FAILED...', '0枚になりました', 'text-rose-400');
+            isDoubleUpMode = false;
+            doubleUpRound = 0;
+            doubleUpStake = 0;
+            currentPos = 0;
+            shuffleNormalSlots();
+          }
+          updateSugorokuUI();
+          updateButtons();
+          return;
+        }
+
+        const valStr = slotValues[slotIdx];
+        if (valStr === 'R') {
+          startRoulette();
+        } else {
+          advanceSugoroku(parseInt(valStr, 10));
+        }
+      }
+
+      function updateGamePhysics() {
+        flipperPhase += 0.045;
+
+        for (let i = 0; i < slotFlash.length; i++) {
+          if (slotFlash[i] > 0) slotFlash[i] = Math.max(0, slotFlash[i] - 0.04);
+        }
+        for (let i = 0; i < pegGlow.length; i++) {
+          if (pegGlow[i] > 0) pegGlow[i] = Math.max(0, pegGlow[i] - 0.06);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.life -= 0.035;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rot += c.vrot;
+          c.life -= 0.008;
+          if (c.y > LOGICAL_H + 30 || c.life <= 0) confetti.splice(i, 1);
+        }
+
+        if (!activeBall) return;
+        const b = activeBall;
+        const pegR = 8;
+
+        // ピンポン玉らしい軽めの重力と空気抵抗
+        b.vy += 0.24;
+        b.vx *= 0.996;
+        b.vy *= 0.996;
+        b.x += b.vx;
+        b.y += b.vy;
+
+        // 左右の壁
+        if (b.x - BALL_RADIUS < 8) {
+          b.x = 8 + BALL_RADIUS;
+          b.vx = Math.abs(b.vx) * 0.72 + 0.15;
+          playSound('peg');
+        } else if (b.x + BALL_RADIUS > LOGICAL_W - 8) {
+          b.x = LOGICAL_W - 8 - BALL_RADIUS;
+          b.vx = -Math.abs(b.vx) * 0.72 - 0.15;
+          playSound('peg');
+        }
+
+        // 上壁
+        if (b.y - BALL_RADIUS < 12) {
+          b.y = 12 + BALL_RADIUS;
+          b.vy = Math.abs(b.vy) * 0.72;
+        }
+
+        // 釘との衝突
+        for (let i = 0; i < PEGS.length; i++) {
+          const peg = PEGS[i];
+          const dx = b.x - peg.x;
+          const dy = b.y - peg.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = BALL_RADIUS + pegR;
+          if (dist < minDist && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = peg.x + nx * (minDist + 0.5);
+            b.y = peg.y + ny * (minDist + 0.5);
+            const vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) {
+              const restitution = 0.70 + Math.random() * 0.05;
+              b.vx -= (1 + restitution) * vn * nx;
+              b.vy -= (1 + restitution) * vn * ny;
+              // わずかなイレギュラーバウンド
+              b.vx += (Math.random() - 0.5) * 0.85;
+              pegGlow[i] = 1;
+              playSound('peg');
+            }
+          }
+        }
+
+        // スロット仕切り壁との衝突
+        if (b.y + BALL_RADIUS > SLOT_TOP_Y) {
+          for (let i = 1; i < SLOT_COUNT; i++) {
+            const wx = i * SLOT_W;
+            const dx = b.x - wx;
+            if (Math.abs(dx) < BALL_RADIUS + 2 && b.y < SLOT_TOP_Y + 34) {
+              b.x = wx + (dx >= 0 ? BALL_RADIUS + 2 : -(BALL_RADIUS + 2));
+              b.vx = (dx >= 0 ? Math.abs(b.vx) : -Math.abs(b.vx)) * 0.66;
+            }
+          }
+        }
+
+        // スタック防止
+        if (Math.hypot(b.vx, b.vy) < 0.5) {
+          b.stallTimer += 1;
+          if (b.stallTimer > 28) {
+            b.vx += (Math.random() - 0.5) * 3.2;
+            b.vy += 1.6;
+            b.stallTimer = 0;
+          }
+        } else {
+          b.stallTimer = 0;
+        }
+
+        // スロット入賞判定
+        if (b.y > SLOT_TOP_Y + 46) {
+          const idx = Math.max(0, Math.min(SLOT_COUNT - 1, Math.floor(b.x / SLOT_W)));
+          onBallEnteredSlot(idx);
+        }
+      }
+
+      function drawSevenSeg(c, char, cx, cy, w, h, color) {
+        const pattern = SEG_MAP[char] || SEG_MAP['0'];
+        const x0 = cx - w / 2;
+        const y0 = cy - h / 2;
+        const t = 3;
+        c.strokeStyle = color;
+        c.lineWidth = t;
+        c.lineCap = 'round';
+        c.shadowColor = color;
+        c.shadowBlur = 6;
+
+        const segs = [
+          [x0 + 2, y0, x0 + w - 2, y0], // a
+          [x0 + w, y0 + 2, x0 + w, cy - 2], // b
+          [x0 + w, cy + 2, x0 + w, y0 + h - 2], // c
+          [x0 + 2, y0 + h, x0 + w - 2, y0 + h], // d
+          [x0, cy + 2, x0, y0 + h - 2], // e
+          [x0, y0 + 2, x0, cy - 2], // f
+          [x0 + 2, cy, x0 + w - 2, cy], // g
+          [cx + 1, cy + 2, x0 + w - 1, y0 + h - 1] // 斜め（R用）
+        ];
+        pattern.forEach((on, i) => {
+          if (!on) return;
+          c.beginPath();
+          c.moveTo(segs[i][0], segs[i][1]);
+          c.lineTo(segs[i][2], segs[i][3]);
+          c.stroke();
+        });
+        c.shadowBlur = 0;
+      }
+
+      function drawGameBoard() {
+        const cw = gameCanvas.width;
+        const ch = gameCanvas.height;
+        if (!cw || !ch) return;
+
+        ctx.clearRect(0, 0, cw, ch);
+        const scale = Math.min(cw / LOGICAL_W, ch / LOGICAL_H);
+        const offsetX = (cw - LOGICAL_W * scale) / 2;
+        const offsetY = (ch - LOGICAL_H * scale) / 2;
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // 背景
+        const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(0.55, '#1e1b4b');
+        bg.addColorStop(1, '#090d16');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // 外枠
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(4, 4, LOGICAL_W - 8, LOGICAL_H - 8);
+
+        // 発射口と平行に動く左右2本のフリップ
+        const flipAngle = Math.sin(flipperPhase) * 0.68;
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(LOGICAL_W / 2, 28, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 発射方向の点線ガイド（コンフィグでON時）
+        if (showAimGuideEffect && !activeBall) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(LOGICAL_W / 2, 62);
+          ctx.lineTo(LOGICAL_W / 2 + Math.sin(flipAngle) * 140, 62 + Math.cos(flipAngle) * 140);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 左右フリップ描画
+        [-28, 28].forEach((dx) => {
+          ctx.save();
+          ctx.translate(LOGICAL_W / 2 + dx, 46);
+          ctx.rotate(-flipAngle);
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-6, -4, 12, 34, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 釘
+        PEGS.forEach((peg, i) => {
+          const glow = pegGlow[i];
+          if (showPegGlowEffect && glow > 0) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(253, 224, 71, ${glow * 0.9})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(peg.x, peg.y, 10 + (1 - glow) * 16, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = glow > 0.2 ? '#fde047' : '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        // 下部7スロット
+        for (let i = 0; i < SLOT_COUNT; i++) {
+          const sx = i * SLOT_W;
+          const flash = slotFlash[i];
+          let slotBg = 'rgba(15, 23, 42, 0.9)';
+          if (isDoubleUpMode) {
+            slotBg = doubleUpWinSlots[i] ? 'rgba(16, 185, 129, 0.35)' : 'rgba(225, 29, 72, 0.22)';
+          } else if (isSkullChance) {
+            slotBg = 'rgba(126, 34, 206, 0.25)';
+          }
+          ctx.fillStyle = slotBg;
+          ctx.fillRect(sx + 1, SLOT_TOP_Y, SLOT_W - 2, SLOT_HEIGHT - 6);
+
+          if (flash > 0) {
+            ctx.fillStyle = `rgba(253, 224, 71, ${flash * 0.55})`;
+            ctx.fillRect(sx + 1, SLOT_TOP_Y, SLOT_W - 2, SLOT_HEIGHT - 6);
+          }
+
+          // デジタル液晶パネル
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(sx + 8, SLOT_TOP_Y + 14, SLOT_W - 16, 46);
+          ctx.strokeStyle = isDoubleUpMode
+            ? (doubleUpWinSlots[i] ? '#34d399' : '#fb7185')
+            : (slotValues[i] === 'R' ? '#fb7185' : '#38bdf8');
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(sx + 8, SLOT_TOP_Y + 14, SLOT_W - 16, 46);
+
+          if (isDoubleUpMode) {
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = doubleUpWinSlots[i] ? '#6ee7b7' : '#fda4af';
+            ctx.fillText(doubleUpWinSlots[i] ? '○' : '✕', sx + SLOT_W / 2, SLOT_TOP_Y + 38);
+          } else {
+            const val = slotValues[i];
+            const color = val === 'R' ? '#fb7185' : (val === '0' ? '#94a3b8' : '#fde047');
+            drawSevenSeg(ctx, val, sx + SLOT_W / 2, SLOT_TOP_Y + 37, 20, 30, color);
+          }
+
+          // 仕切り壁
+          if (i > 0) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(sx - 2, SLOT_TOP_Y - 6, 4, SLOT_HEIGHT);
+          }
+        }
+
+        // ピンポン玉
+        if (activeBall) {
+          const grad = ctx.createRadialGradient(
+            activeBall.x - 7, activeBall.y - 7, 3,
+            activeBall.x, activeBall.y, BALL_RADIUS
+          );
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.65, '#fef3c7');
+          grad.addColorStop(1, '#d97706');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(activeBall.x, activeBall.y, BALL_RADIUS, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // パーティクル
+        particles.forEach((p) => {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // 紙吹雪
+        confetti.forEach((c) => {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 景品交換タブ・2D物理かご
+      // ==========================================
+      function exchangePrize(prize) {
+        initAudio();
+        if (medals < prize.cost) {
+          showBanner('メダル不足', `${prize.cost.toLocaleString()}枚必要`, 'text-rose-400', prizeBannerContainer);
+          return;
+        }
+        medals -= prize.cost;
+        playSound('prize');
+        basketItems.push({
+          ...prize,
+          x: 70 + Math.random() * 140,
+          y: 28,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 1,
+          rot: (Math.random() - 0.5) * 0.6,
+          vrot: (Math.random() - 0.5) * 0.08
+        });
+        updateSugorokuUI();
+        updateButtons();
+        autoSave();
+        showBanner('GET!', prize.name, 'text-amber-300', prizeBannerContainer);
+      }
+
+      function updateBasketPhysics() {
+        const bw = basketCanvas.width || 280;
+        const bh = basketCanvas.height || 460;
+        const floorY = bh - 18;
+        const leftX = 14;
+        const rightX = bw - 14;
+
+        for (let i = 0; i < basketItems.length; i++) {
+          const it = basketItems[i];
+          it.vy += 0.35;
+          it.x += it.vx;
+          it.y += it.vy;
+          it.rot += it.vrot;
+          it.vx *= 0.985;
+          it.vrot *= 0.96;
+
+          if (it.y + it.radius > floorY) {
+            it.y = floorY - it.radius;
+            it.vy *= -0.35;
+            if (Math.abs(it.vy) < 0.8) it.vy = 0;
+            it.vx *= 0.82;
+            it.vrot *= 0.7;
+          }
+          if (it.x - it.radius < leftX) {
+            it.x = leftX + it.radius;
+            it.vx = Math.abs(it.vx) * 0.5;
+          } else if (it.x + it.radius > rightX) {
+            it.x = rightX - it.radius;
+            it.vx = -Math.abs(it.vx) * 0.5;
+          }
+        }
+
+        for (let i = 0; i < basketItems.length; i++) {
+          for (let j = i + 1; j < basketItems.length; j++) {
+            const a = basketItems[i];
+            const b = basketItems[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius - 2;
+            if (dist < minDist && dist > 0.001) {
+              const overlap = (minDist - dist) * 0.5;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+              const dvx = b.vx - a.vx;
+              const dvy = b.vy - a.vy;
+              const vn = dvx * nx + dvy * ny;
+              if (vn < 0) {
+                const imp = -vn * 0.45;
+                a.vx -= imp * nx;
+                a.vy -= imp * ny;
+                b.vx += imp * nx;
+                b.vy += imp * ny;
+              }
+            }
+          }
+        }
+      }
+
+      function drawBasket() {
+        const bw = basketCanvas.width;
+        const bh = basketCanvas.height;
+        bctx.clearRect(0, 0, bw, bh);
+
+        const bg = bctx.createLinearGradient(0, 0, 0, bh);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(1, '#1e293b');
+        bctx.fillStyle = bg;
+        bctx.fillRect(0, 0, bw, bh);
+
+        bctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.moveTo(11, 50);
+        bctx.lineTo(11, bh - 14);
+        bctx.lineTo(bw - 11, bh - 14);
+        bctx.lineTo(bw - 11, 50);
+        bctx.stroke();
+
+        basketItems.forEach((it) => {
+          bctx.save();
+          bctx.translate(it.x, it.y);
+          bctx.rotate(it.rot);
+          bctx.fillStyle = it.color;
+          bctx.beginPath();
+          bctx.arc(0, 0, it.radius, 0, Math.PI * 2);
+          bctx.fill();
+          bctx.strokeStyle = 'rgba(255,255,255,0.6)';
+          bctx.lineWidth = 2;
+          bctx.stroke();
+          bctx.font = `${Math.round(it.radius * 1.15)}px serif`;
+          bctx.textAlign = 'center';
+          bctx.textBaseline = 'middle';
+          bctx.fillText(it.emoji, 0, 1);
+          bctx.restore();
+        });
+      }
+
+      // ==========================================
+      // イベントリスナー
+      // ==========================================
+      function resizeCanvases() {
+        const gRect = gameCanvas.parentElement.getBoundingClientRect();
+        if (gRect.width > 0 && gRect.height > 0) {
+          gameCanvas.width = Math.round(gRect.width);
+          gameCanvas.height = Math.round(gRect.height);
+        }
+        const bRect = basketCanvas.parentElement.getBoundingClientRect();
+        if (bRect.width > 0 && bRect.height > 0) {
+          basketCanvas.width = Math.round(bRect.width);
+          basketCanvas.height = Math.round(bRect.height);
+        }
+      }
+
+      tabGame.addEventListener('click', () => {
+        viewGame.classList.remove('hidden');
+        viewPrize.classList.add('hidden');
+        tabGame.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 transition';
+        tabPrize.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-300 transition';
+        resizeCanvases();
+      });
+
+      tabPrize.addEventListener('click', () => {
+        viewPrize.classList.remove('hidden');
+        viewGame.classList.add('hidden');
+        tabPrize.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 transition';
+        tabGame.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black text-slate-300 transition';
+        resizeCanvases();
+      });
+
+      headerRefillBtn.addEventListener('click', () => {
+        initAudio();
+        medals += INITIAL_MEDALS;
+        investmentYen += 2000;
+        playSound('cashout');
+        updateSugorokuUI();
+        updateButtons();
+        autoSave();
+        showBanner('REFILL!', 'メダル1000枚補充 (+2,000円)', 'text-amber-300');
+      });
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        applyConfigUI();
+        saveGameState();
+        if (soundEnabled) initAudio();
+      });
+
+      configBtn.addEventListener('click', () => {
+        resetConfirmRow.classList.add('hidden');
+        configModal.classList.remove('hidden');
+      });
+      configCloseBtn.addEventListener('click', () => {
+        resetConfirmRow.classList.add('hidden');
+        configModal.classList.add('hidden');
+      });
+      togglePegGlowBtn.addEventListener('click', () => {
+        showPegGlowEffect = !showPegGlowEffect;
+        applyConfigUI();
+        saveGameState();
+      });
+      toggleAimGuideBtn.addEventListener('click', () => {
+        showAimGuideEffect = !showAimGuideEffect;
+        applyConfigUI();
+        saveGameState();
+      });
+
+      resetSaveBtn.addEventListener('click', () => {
+        resetConfirmRow.classList.toggle('hidden');
+      });
+      resetConfirmNo.addEventListener('click', () => {
+        resetConfirmRow.classList.add('hidden');
+      });
+      resetConfirmYes.addEventListener('click', resetAllSaveData);
+
+      rulesBtn.addEventListener('click', () => rulesModal.classList.remove('hidden'));
+      rulesCloseBtn.addEventListener('click', () => rulesModal.classList.add('hidden'));
+      skullResultCloseBtn.addEventListener('click', () => {
+        skullResultOverlay.classList.add('hidden');
+        isSkullResultAnimating = false;
+        updateSugorokuUI();
+        updateButtons();
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      function mainLoop() {
+        updateGamePhysics();
+        if (!viewGame.classList.contains('hidden')) drawGameBoard();
+        if (!viewPrize.classList.contains('hidden')) {
+          updateBasketPhysics();
+          drawBasket();
+        }
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        loadGameState();
+        buildSugorokuUI();
+        buildPrizeListUI();
+        shuffleNormalSlots();
+        applyConfigUI();
+        updateSugorokuUI();
+        updateButtons();
+        resizeCanvases();
+        mainLoop();
+      };
+    })();
+  </script>
+</body>
+</html>
